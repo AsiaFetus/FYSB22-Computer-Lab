@@ -1,0 +1,157 @@
+import numpy as np
+import matplotlib.pyplot as plt 
+ximax = 8
+ximin = -ximax
+Nsteps = 100*2*ximax
+nu0 = 6.0
+xi = np.linspace(ximin, ximax, Nsteps)
+h  = (ximax - ximin) / Nsteps
+
+'''
+
+epsilon = -3.999
+nu = -1*nu0*np.cosh(xi)**(-2)
+phi = np.zeros(Nsteps)
+q = np.sqrt(-epsilon)
+phi[0] = 1
+phi[1] = np.exp(q*h)
+
+for i in range(1, Nsteps-1):
+    f_i = nu[i] - epsilon
+    phi[i+1] = (2*phi[i] - phi[i-1] + h**2 * f_i * phi[i])
+
+plt.plot(xi, phi)
+plt.show()
+'''
+# Bisection Method
+
+#def bisection_method(func, a, b, tol, nodes):
+
+#Task 1 
+'''
+    Needs 
+ximax = 8
+ximin = -ximax
+Nsteps = 100*2*ximax
+nu0 = 6.0
+xi = np.linspace(ximin, ximax, Nsteps)
+h  = (ximax - ximin) / Nsteps
+    to be defined before calling the function
+'''
+
+def findPhi(epsilon, xi, nu0, h):
+    nu = -1*nu0*np.cosh(xi)**(-2)
+    phi = np.zeros(Nsteps)
+    q = np.sqrt(-epsilon)
+    phi[0] = 1
+    phi[1] = np.exp(q*h)
+
+    for i in range(1, Nsteps-1):
+        f_i = nu[i] - epsilon
+        phi[i+1] = (2*phi[i] - phi[i-1] + h**2 * f_i * phi[i])
+    return phi
+
+def count_nodes(phi):
+    count = 0
+    for i in range(len(phi)-1):
+        if phi[i] * phi[i+1] < 0:
+            count += 1
+    return count
+
+phitest = findPhi(-3.5, xi, 6, h)
+
+def bisection_method(e_min, e_max, tol, target_nodes):
+    phiMin = findPhi(e_min, xi, nu0, h)
+    phiMax = findPhi(e_max, xi, nu0, h)
+    nodesMin = count_nodes(phiMin)
+    nodesMax = count_nodes(phiMax)
+    if nodesMin > target_nodes or nodesMax < target_nodes:
+        raise ValueError("The number of nodes at the endpoints does not bracket the target number of nodes. A solution cannot be found in the specified energy range.")
+    
+    while abs((e_max - e_min)/(e_min + e_max)) > tol:
+        e_mid = (e_min + e_max) / 2.0
+        phi_mid = findPhi(e_mid, xi, nu0, h)
+        nodes_mid = count_nodes(phi_mid)
+        q = np.sqrt(-e_mid)
+        if nodes_mid < target_nodes:
+            e_min = e_mid
+        elif nodes_mid > target_nodes:
+            e_max = e_mid
+        else:
+            test = phi_mid[-2] * phi_mid[-1] - np.exp(q*h)*phi_mid[-1]**2
+            if test < 0:
+                e_min = e_mid
+            else:
+                e_max = e_mid
+    return e_mid
+
+'''
+e_min = - nu0
+e_max = -0.1
+a = bisection_method(e_min, e_max, 1e-8, 1)
+print(a)
+plt.plot(xi, findPhi(a, xi, nu0, h))
+plt.show()
+'''
+
+#Task 2
+def findPhi_double(epsilon, xi, nu0, h, s):
+    Nsteps = len(xi)
+    def nu(xi):
+        return -1*nu0*np.cosh(xi)**(-2)
+    nu2 = nu(xi + s) + nu(xi-s)
+    phi = np.zeros(Nsteps)
+    q = np.sqrt(-epsilon)
+    phi[0] = 1
+    phi[1] = np.exp(q*h)
+
+    for i in range(1, Nsteps-1):
+        f_i = nu2[i] - epsilon
+        phi[i+1] = (2*phi[i] - phi[i-1] + h**2 * f_i * phi[i])
+    return phi
+
+def bisection_double(e_min, e_max, s, tol, target_nodes):
+    ximax = int(s + 8)
+    ximin = -ximax
+    Nsteps = 100*2*ximax
+    xi = np.linspace(ximin, ximax, Nsteps)
+    h = (ximax - ximin) / Nsteps
+    phiMin = findPhi_double(e_min, xi, nu0, h, s)
+    phiMax = findPhi_double(e_max, xi, nu0, h, s)
+    nodesMin = count_nodes(phiMin)
+    nodesMax = count_nodes(phiMax)
+    if nodesMin > target_nodes or nodesMax < target_nodes:
+        raise ValueError("The number of nodes at the endpoints does not bracket the target number of nodes. A solution cannot be found in the specified energy range.")
+    
+    while abs((e_max - e_min)/(e_min + e_max)) > tol:
+        e_mid = (e_min + e_max) / 2.0
+        phi_mid = findPhi_double(e_mid, xi, nu0, h, s)
+        nodes_mid = count_nodes(phi_mid)
+        q = np.sqrt(-e_mid)
+        if nodes_mid < target_nodes:
+            e_min = e_mid
+        elif nodes_mid > target_nodes:
+            e_max = e_mid
+        else:
+            test = phi_mid[-2] * phi_mid[-1] - np.exp(q*h)*phi_mid[-1]**2
+            if test < 0:
+                e_min = e_mid
+            else:
+                e_max = e_mid
+
+    #plt.plot(xi, phi_mid)
+    #plt.title(f"Wavefunction for target nodes = {target_nodes}, s = {s}")
+    #plt.show()
+    return e_mid
+
+nu0 = 6.0
+b = bisection_double(-2*nu0, -0.1, 5, 1e-8, 0)
+
+e_values = []
+i = np.linspace(1, 5)
+for i in range(1, 5):
+    value = bisection_double(-2*nu0, -0.1, 5, 1e-8, i)
+    e_values.append(value)
+plt.plot(range(1, 5), e_values)
+plt.title("Energy levels vs number of nodes")
+plt.show()
