@@ -1,0 +1,29 @@
+    Task 1 - Single Well
+1. How many nodes does the ground-state wave function have?
+    0 nodes
+2. How many nodes does the first excited state possess?
+    1 node 
+3. Why is the excited state ”larger”, that is more extended in space, than the ground state?
+    Mathematically we see the excited state has q = 1 which means is derivative is slower than the ground state, 
+    hence its growth is slower and will therefore take up a wider/larger space relative to the ground state.
+
+
+    Task 1 - Bisection Method
+1. Why do you think the instructions recommend an upper energy limit ϵ = −0.1, pretty far from 0?
+Which approximation do you think becomes most dubious if ϵ ≈ 0?
+    for epsilons close to zero, we are taking the root of a very small number which in turn makes each iteration barely change causing us to stall out our loop uneccessariliy as each iteration barely changes
+2. If you had time to try a large ν0 and found many eigenstates, sort the eigenenergies you found and
+count the number of nodes for each solution. What is the relation?
+    ground state, 0 nodes
+    first excited state, 1 node,
+    second excited state, 2 nodes, e.t.c
+
+    Task 2 - Double well potential
+1. How many bound states did you find for s ≈ 0 and s ≫ 1, respectively?
+    For s from [0,4], 4 bound states were found. for s>>4
+2. How do the energies for s ≈ 0 agree with what you learnt from the single-well results?
+3. How do the eigenenergies for s ≫ 1 compare to the single-well eigenenergies? Are they “almost
+degenerate” (meaning pair-wise very similar)?
+4. Compare the wave-functions you found for s ≫ 1 with the single-well wave functions you found in
+task 1. Do your double-well functions look like linear combinations of single-well functions centered
+around a left or right well? If so, which linear combinations do they seem to be?
