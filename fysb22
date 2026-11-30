@@ -1,5 +1,6 @@
 import numpy as np
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import scale 
 ximax = 8
 ximin = -ximax
 Nsteps = 100*2*ximax
@@ -51,16 +52,36 @@ def findPhi(epsilon, xi, nu0, h):
         phi[i+1] = (2*phi[i] - phi[i-1] + h**2 * f_i * phi[i])
     return phi
 
-def count_nodes(phi):
+def count_nodes(phi, tol=1e-8):
+    
+    #phi = phi//np.max(np.abs(phi)) 
+    #phi = phi[np.abs(phi) > tol]  
     count = 0
     for i in range(len(phi)-1):
         if phi[i] * phi[i+1] < 0:
             count += 1
+    '''
+    phi = np.asarray(phi, dtype=float)
+    scale = np.max(np.abs(phi))
+    if scale == 0 or not np.isfinite(scale):
+        return 0
+
+    p = phi / scale
+    p[np.abs(p) < tol] = 0.0
+
+    count = 0
+    last_nonzero = 0.0
+    for val in p:
+        if val != 0.0:
+            if last_nonzero * val < 0.0:
+                count += 1
+            last_nonzero = val
+    '''
     return count
 
 phitest = findPhi(-3.5, xi, 6, h)
 
-def bisection_method(e_min, e_max, tol, target_nodes):
+def bisection_method(e_min, e_max, tol, target_nodes, plot=False):
     phiMin = findPhi(e_min, xi, nu0, h)
     phiMax = findPhi(e_max, xi, nu0, h)
     nodesMin = count_nodes(phiMin)
@@ -83,16 +104,22 @@ def bisection_method(e_min, e_max, tol, target_nodes):
                 e_min = e_mid
             else:
                 e_max = e_mid
-    return e_mid
+    e_final = (e_min + e_max) / 2.0
+    phi_final = findPhi(e_final, xi, nu0, h)
+    
+    if plot:
+        plt.plot(xi, phi_final)
+        plt.title(f"Wavefunction for target nodes = {target_nodes}")
+        plt.show()
+    return e_final
 
-'''
+
 e_min = - nu0
 e_max = -0.1
-a = bisection_method(e_min, e_max, 1e-8, 1)
-print(a)
-plt.plot(xi, findPhi(a, xi, nu0, h))
-plt.show()
-'''
+asd = bisection_method(e_min, e_max, 1e-8, 0, plot=True)
+dd = bisection_method(e_min, e_max, 1e-8, 1, plot=True)
+a = bisection_method(e_min, e_max, 1e-8, 2, plot=True)
+
 
 #Task 2
 def findPhi_double(epsilon, xi, nu0, h, s):
@@ -105,17 +132,17 @@ def findPhi_double(epsilon, xi, nu0, h, s):
     phi[0] = 1
     phi[1] = np.exp(q*h)
 
-    for i in range(1, Nsteps-1):
+    for i in range(1, Nsteps - 1):
         f_i = nu2[i] - epsilon
         phi[i+1] = (2*phi[i] - phi[i-1] + h**2 * f_i * phi[i])
     return phi
 
-def bisection_double(e_min, e_max, s, tol, target_nodes):
+def bisection_double(e_min, e_max, s, tol, target_nodes, plot=False):
     ximax = int(s + 8)
     ximin = -ximax
     Nsteps = 100*2*ximax
     xi = np.linspace(ximin, ximax, Nsteps)
-    h = (ximax - ximin) / Nsteps
+    h = xi[1] - xi[0]
     phiMin = findPhi_double(e_min, xi, nu0, h, s)
     phiMax = findPhi_double(e_max, xi, nu0, h, s)
     nodesMin = count_nodes(phiMin)
@@ -138,20 +165,49 @@ def bisection_double(e_min, e_max, s, tol, target_nodes):
                 e_min = e_mid
             else:
                 e_max = e_mid
+    e_final = (e_min + e_max) / 2.0
+    phi_final = findPhi_double(e_final, xi, nu0, h, s)
 
-    #plt.plot(xi, phi_mid)
-    #plt.title(f"Wavefunction for target nodes = {target_nodes}, s = {s}")
-    #plt.show()
-    return e_mid
+    if plot:
+        plt.plot(xi, phi_final)
+        plt.title(f"Wavefunction for target nodes = {target_nodes}, s = {s}")
+        plt.show()
+    return e_final
 
 nu0 = 6.0
-b = bisection_double(-2*nu0, -0.1, 5, 1e-8, 0)
-
+#b = bisection_double(-2*nu0, -0.1, 5, 1e-8, 0)
+'''
 e_values = []
-i = np.linspace(1, 5)
-for i in range(1, 5):
-    value = bisection_double(-2*nu0, -0.1, 5, 1e-8, i)
-    e_values.append(value)
-plt.plot(range(1, 5), e_values)
-plt.title("Energy levels vs number of nodes")
+i = np.linspace(1, 4, 20)
+for nodes in range(0,4):
+    e_values = []
+    for k in range(len(i)):
+        value = bisection_double(-2*nu0, -0.1, i[k], 1e-8, nodes)
+        e_values.append(value)
+    print(e_values[:1])
+    plt.plot(i, e_values, label=f"Energy for {nodes} nodes")
+
+plt.legend()
+plt.title("Energy levels vs separation distance s")
+plt.xlabel("s")
+plt.ylabel("Energy")
 plt.show()
+'''
+
+j = np.linspace(5, 10, 10)
+for nodes in range(0,3):
+    e_values = []
+    for k in range(len(j)):
+        value = bisection_double(-2*nu0, -0.1, j[k], 1e-8, nodes, plot=False)
+        e_values.append(value)
+    print(e_values[:1])    
+    plt.plot(j, e_values, label=f"Energy for {nodes} nodes")
+plt.legend()
+plt.title("Energy levels vs separation distance s")
+plt.xlabel("s")
+plt.ylabel("Energy")
+plt.show()
+print(bisection_double(-2*nu0, -0.1, 5, 1e-8, 0, plot=True))
+print(bisection_double(-2*nu0, -0.1, 5, 1e-8, 1, plot=True))
+print(bisection_double(-2*nu0, -0.1, 5, 1e-8, 2, plot=True))
+
